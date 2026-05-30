@@ -23,6 +23,7 @@ class AttendanceRecap extends Page implements HasTable
     protected static string $view = 'filament.pages.attendance-recap';
     protected static ?string $navigationLabel = 'Rekap Absen Siswa';
     protected static ?string $title = 'Rekap Absen Siswa';
+    protected static ?string $slug = 'rekap-absensi';
     protected static ?int $navigationSort = 4;
 
     public static function canAccess(): bool
@@ -40,7 +41,7 @@ class AttendanceRecap extends Page implements HasTable
         return 'Rekap Absen Siswa';
     }
 
-    public function table(Table $table): Table 
+    public function table(Table $table): Table
     {
         return $table
             ->query(function () {
@@ -81,19 +82,19 @@ class AttendanceRecap extends Page implements HasTable
                     ->color('info')
                     ->searchable()
                     ->sortable()
-                    ->formatStateUsing(fn (string $state): HtmlString => new HtmlString(
+                    ->formatStateUsing(fn(string $state): HtmlString => new HtmlString(
                         '<span style="display: inline-block; min-width: 85px; text-align: center;">' . $state . '</span>'
                     )),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn(string $state): string => match ($state) {
                         'hadir' => 'success',
                         'sakit' => 'warning',
                         'izin' => 'info',
                         'alpha' => 'danger',
                     })
-                    ->formatStateUsing(fn (string $state): HtmlString => new HtmlString(
+                    ->formatStateUsing(fn(string $state): HtmlString => new HtmlString(
                         '<span style="display: inline-block; min-width: 85px; text-align: center;">' . match ($state) {
                             'hadir' => 'Hadir',
                             'sakit' => 'Sakit',
@@ -139,9 +140,10 @@ class AttendanceRecap extends Page implements HasTable
                             ->label('Sampai Tanggal')
                             ->native(false),
                     ])
-                    ->query(fn (Builder $query, array $data): Builder => $query
-                        ->when($data['dari_tanggal'], fn (Builder $q) => $q->whereDate('date', '>=', $data['dari_tanggal']))
-                        ->when($data['sampai_tanggal'], fn (Builder $q) => $q->whereDate('date', '<=', $data['sampai_tanggal']))
+                    ->query(
+                        fn(Builder $query, array $data): Builder => $query
+                            ->when($data['dari_tanggal'], fn(Builder $q) => $q->whereDate('date', '>=', $data['dari_tanggal']))
+                            ->when($data['sampai_tanggal'], fn(Builder $q) => $q->whereDate('date', '<=', $data['sampai_tanggal']))
                     ),
             ])
             ->headerActions([

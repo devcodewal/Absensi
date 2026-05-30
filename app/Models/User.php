@@ -3,7 +3,8 @@
 namespace App\Models;
 
 use App\Notifications\PasswordChangedNotification;
-use Filament\Facades\Filament;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,9 +13,17 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\URL;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, FilamentUser
 {
     use HasFactory, Notifiable;
+
+    /**
+     * Izinkan user dengan role admin, guru, atau siswa untuk masuk ke panel
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return in_array($this->role, ['admin', 'guru', 'siswa']);
+    }
 
     protected $fillable = [
         'name',

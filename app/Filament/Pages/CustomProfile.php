@@ -22,24 +22,48 @@ class CustomProfile extends BaseEditProfile
         return 'Profil';
     }
 
+    // Override layout agar menggunakan layout app (full width), bukan layout auth (narrow)
+    protected function getLayoutData(): array
+    {
+        return [
+            ...parent::getLayoutData(),
+            'hasTopbar' => true,
+            'maxContentWidth' => null, // Full width
+        ];
+    }
+
+    public function getLayout(): string
+    {
+        return 'filament-panels::components.layout.index';
+    }
+
     public function form(Form $form): Form
     {
         return $form
             ->schema([
                 Section::make('Informasi Profil')
+                    ->description('Informasi dasar akun Anda')
+                    ->icon('heroicon-o-user-circle')
+                    ->columns(2)
                     ->schema([
                         TextInput::make('name')
                             ->label('Nama Lengkap')
                             ->disabled()
-                            ->dehydrated(false),
+                            ->dehydrated(false)
+                            ->columnSpan(1),
                         TextInput::make('email')
                             ->label('Email')
                             ->email()
                             ->required()
                             ->maxLength(255)
-                            ->unique(ignoreRecord: true),
+                            ->unique(ignoreRecord: true)
+                            ->columnSpan(1),
                     ]),
                 Section::make('Ubah Password')
+                    ->description('Kosongkan jika tidak ingin mengubah password')
+                    ->icon('heroicon-o-key')
+                    ->columns(2)
+                    ->collapsed()
                     ->schema([
                         TextInput::make('password')
                             ->label('Password Baru')
@@ -49,15 +73,17 @@ class CustomProfile extends BaseEditProfile
                             ->confirmed()
                             ->minLength(5)
                             ->live(debounce: 50)
-                            ->dehydrateStateUsing(fn ($state) => filled($state) ? bcrypt($state) : null)
-                            ->dehydrated(fn ($state) => filled($state)),
+                            ->dehydrateStateUsing(fn($state) => filled($state) ? bcrypt($state) : null)
+                            ->dehydrated(fn($state) => filled($state))
+                            ->columnSpan(1),
                         TextInput::make('password_confirmation')
                             ->label('Konfirmasi Password Baru')
                             ->password()
                             ->revealable()
                             ->nullable()
                             ->dehydrated(false)
-                            ->visible(fn ($get) => !empty($get('password'))),
+                            ->visible(fn($get) => !empty($get('password')))
+                            ->columnSpan(1),
                     ]),
             ]);
     }

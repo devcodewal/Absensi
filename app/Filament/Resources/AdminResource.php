@@ -19,6 +19,7 @@ class AdminResource extends Resource
     protected static ?string $navigationLabel = 'Kelola Admin';
     protected static ?string $modelLabel = 'Admin';
     protected static ?string $pluralModelLabel = 'Admin';
+    protected static ?string $slug = 'pengelola';
     protected static ?int $navigationSort = 1;
 
     public static function canViewAny(): bool
@@ -42,37 +43,39 @@ class AdminResource extends Resource
                             ->label('Nama Lengkap')
                             ->required()
                             ->maxLength(255),
-                        
+
                         Forms\Components\TextInput::make('email')
                             ->label('Email')
                             ->email()
                             ->required()
                             ->unique(User::class, 'email', ignoreRecord: true)
                             ->maxLength(255),
-                        
+
                         Forms\Components\TextInput::make('password')
                             ->label('Password')
                             ->password()
-                            ->dehydrateStateUsing(fn ($state) => Hash::make($state))
-                            ->dehydrated(fn ($state) => filled($state))
-                            ->required(fn (string $context): bool => $context === 'create')
+                            ->dehydrateStateUsing(fn($state) => Hash::make($state))
+                            ->dehydrated(fn($state) => filled($state))
+                            ->required(fn(string $context): bool => $context === 'create')
                             ->minLength(8)
-                            ->helperText(fn (string $context): string => 
-                                $context === 'edit' 
-                                    ? 'Kosongkan jika tidak ingin mengubah password' 
-                                    : 'Minimal 8 karakter'
+                            ->helperText(
+                                fn(string $context): string =>
+                                $context === 'edit'
+                                ? 'Kosongkan jika tidak ingin mengubah password'
+                                : 'Minimal 8 karakter'
                             ),
-                        
+
                         Forms\Components\Hidden::make('role')
                             ->default('admin'),
-                        
+
                         Forms\Components\Toggle::make('email_verified_at')
                             ->label('Email Terverifikasi')
                             ->onColor('success')
                             ->offColor('danger')
                             ->default(true)
-                            ->dehydrateStateUsing(fn ($state) => $state ? now() : null)
-                            ->afterStateHydrated(fn ($component, $state) => 
+                            ->dehydrateStateUsing(fn($state) => $state ? now() : null)
+                            ->afterStateHydrated(
+                                fn($component, $state) =>
                                 $component->state(filled($state))
                             )
                             ->helperText('Aktifkan jika email sudah terverifikasi'),
@@ -90,14 +93,14 @@ class AdminResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->weight('bold'),
-                
+
                 Tables\Columns\TextColumn::make('email')
                     ->label('Email')
                     ->searchable()
                     ->sortable()
                     ->copyable()
                     ->copyMessage('Email disalin!'),
-                
+
                 Tables\Columns\IconColumn::make('email_verified_at')
                     ->label('Email Terverifikasi')
                     ->boolean()
@@ -107,7 +110,7 @@ class AdminResource extends Resource
                     ->falseColor('danger')
                     ->alignCenter()
                     ->sortable(),
-                
+
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Terdaftar Sejak')
                     ->dateTime('d M Y, H:i')
@@ -120,9 +123,9 @@ class AdminResource extends Resource
                     ->trueLabel('Terverifikasi')
                     ->falseLabel('Belum Terverifikasi')
                     ->queries(
-                        true: fn (Builder $query) => $query->whereNotNull('email_verified_at'),
-                        false: fn (Builder $query) => $query->whereNull('email_verified_at'),
-                        blank: fn (Builder $query) => $query,
+                        true: fn(Builder $query) => $query->whereNotNull('email_verified_at'),
+                        false: fn(Builder $query) => $query->whereNull('email_verified_at'),
+                        blank: fn(Builder $query) => $query,
                     ),
             ])
             ->headerActions([
@@ -139,7 +142,7 @@ class AdminResource extends Resource
                         if ($record->id === auth()->id()) {
                             throw new \Exception('Anda tidak dapat menghapus akun Anda sendiri!');
                         }
-                        
+
                         $adminCount = User::where('role', 'admin')->count();
                         if ($adminCount <= 1) {
                             throw new \Exception('Tidak dapat menghapus admin terakhir! Minimal harus ada 1 admin.');
@@ -153,7 +156,7 @@ class AdminResource extends Resource
                             if ($records->contains('id', auth()->id())) {
                                 throw new \Exception('Anda tidak dapat menghapus akun Anda sendiri!');
                             }
-                            
+
                             $adminCount = User::where('role', 'admin')->count();
                             if ($adminCount - $records->count() < 1) {
                                 throw new \Exception('Tidak dapat menghapus semua admin! Minimal harus ada 1 admin.');

@@ -16,13 +16,13 @@ class PasswordChangedNotification extends Notification
     public function toMail($notifiable): MailMessage
     {
         $time = Carbon::now('Asia/Jakarta')->format('d M Y, H:i');
-        
+
         return (new MailMessage)
-            ->subject('Password Anda Telah Diubah')
-            ->greeting('Halo!')
-            ->line('Password akun Anda telah berhasil diubah pada ' . $time . ' WIB.')
-            ->line('Jika Anda tidak melakukan perubahan ini, segera hubungi administrator.')
+            ->subject('Password Akun Anda Telah Diubah')
+            ->greeting('Halo, ' . $notifiable->name . '!')
+            ->line('Password akun Sistem Absensi SMK BINTANG NUSANTARA Anda telah berhasil diubah pada ' . $time . ' WIB.')
+            ->line('Jika Anda tidak melakukan perubahan ini, segera hubungi administrator sekolah untuk mengamankan akun Anda.')
             ->line('Untuk keamanan, pastikan Anda login kembali dengan password baru Anda.')
-            ->salutation('Terima kasih!');
+            ->salutation('Salam Hangat, Tim SMK BINTANG NUSANTARA');
     }
 }

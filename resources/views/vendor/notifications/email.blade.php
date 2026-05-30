@@ -4,9 +4,9 @@
 # {{ $greeting }}
 @else
 @if ($level === 'error')
-# Ups!
+# @lang('Whoops!')
 @else
-# Halo!
+# @lang('Hello!')
 @endif
 @endif
 
@@ -39,14 +39,20 @@
 @if (! empty($salutation))
 {{ $salutation }}
 @else
-Salam,<br>
+@lang('Regards,')<br>
 {{ config('app.name') }}
 @endif
 
 {{-- Subcopy --}}
 @isset($actionText)
 <x-slot:subcopy>
-Jika Anda mengalami kesulitan mengklik tombol "{{ $actionText }}", salin dan tempel URL di bawah ini ke browser web Anda: <span class="break-all">[{{ $displayableActionUrl }}]({{ $actionUrl }})</span>
+@lang(
+    "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\n".
+    'into your web browser:',
+    [
+        'actionText' => $actionText,
+    ]
+) <span class="break-all">[{{ $displayableActionUrl }}]({{ $actionUrl }})</span>
 </x-slot:subcopy>
 @endisset
 </x-mail::message>

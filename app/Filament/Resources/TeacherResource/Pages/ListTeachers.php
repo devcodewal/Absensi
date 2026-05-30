@@ -11,11 +11,11 @@ class ListTeachers extends ListRecords
 
     public function getTitle(): string
     {
-        return 'Data Guru | Sistem Absensi SMK BINUSA ';
+        return 'Data Wali Kelas | Sistem Absensi SMK BINUSA ';
     }
 
     public function getHeading(): string
     {
-        return 'Data Guru';
+        return 'Data Wali Kelas';
     }
 }

@@ -19,6 +19,7 @@ class SchoolClassResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
     protected static ?string $navigationLabel = 'Data Kelas';
     protected static ?string $modelLabel = 'Kelas';
+    protected static ?string $slug = 'kelas';
     protected static ?int $navigationSort = 2;
 
     public static function canViewAny(): bool
@@ -35,55 +36,55 @@ class SchoolClassResource extends Resource
                     'default' => 1,  // 1 kolom di mobile
                     'sm' => 2,       // 2 kolom di tablet+
                 ])->schema([
-                    Forms\Components\Select::make('grade')
-                        ->label('Tingkat')
-                        ->options([
-                            'X' => 'Kelas X',
-                            'XI' => 'Kelas XI',
-                            'XII' => 'Kelas XII',
-                        ])
-                        ->required()
-                        ->reactive()
-                        ->afterStateUpdated(function (callable $set, $state, callable $get) {
-                            $majorId = $get('major_id');
-                            if ($state && $majorId) {
-                                $major = Major::find($majorId);
-                                $set('name', $state . ' ' . $major->code);
-                            }
-                        })
-                        ->columnSpan(1),  // Span penuh di mobile, setengah di sm+
+                            Forms\Components\Select::make('grade')
+                                ->label('Tingkat')
+                                ->options([
+                                    'X' => 'Kelas X',
+                                    'XI' => 'Kelas XI',
+                                    'XII' => 'Kelas XII',
+                                ])
+                                ->required()
+                                ->reactive()
+                                ->afterStateUpdated(function (callable $set, $state, callable $get) {
+                                    $majorId = $get('major_id');
+                                    if ($state && $majorId) {
+                                        $major = Major::find($majorId);
+                                        $set('name', $state . ' ' . $major->code);
+                                    }
+                                })
+                                ->columnSpan(1),  // Span penuh di mobile, setengah di sm+
 
-                    Forms\Components\Select::make('major_id')
-                        ->label('Jurusan')
-                        ->options(Major::all()->pluck('name', 'id'))
-                        ->searchable()
-                        ->required()
-                        ->reactive()
-                        ->afterStateUpdated(function (callable $set, $state, callable $get) {
-                            $grade = $get('grade');
-                            if ($state && $grade) {
-                                $major = Major::find($state);
-                                $set('name', $grade . ' ' . $major->code);
-                            }
-                        })
-                        ->columnSpan(1),
+                            Forms\Components\Select::make('major_id')
+                                ->label('Jurusan')
+                                ->options(Major::all()->pluck('name', 'id'))
+                                ->searchable()
+                                ->required()
+                                ->reactive()
+                                ->afterStateUpdated(function (callable $set, $state, callable $get) {
+                                    $grade = $get('grade');
+                                    if ($state && $grade) {
+                                        $major = Major::find($state);
+                                        $set('name', $grade . ' ' . $major->code);
+                                    }
+                                })
+                                ->columnSpan(1),
 
-                    Forms\Components\TextInput::make('name')
-                        ->label('Nama Kelas')
-                        ->placeholder('Contoh: X TJKT 1')
-                        ->required()
-                        ->maxLength(255)
-                        ->helperText('Nama otomatis terisi, bisa ditambah angka. Contoh: X TJKT 1')
-                        ->columnSpanFull(),  // Selalu full width
+                            Forms\Components\TextInput::make('name')
+                                ->label('Nama Kelas')
+                                ->placeholder('Contoh: X TJKT 1')
+                                ->required()
+                                ->maxLength(255)
+                                ->helperText('Nama otomatis terisi, bisa ditambah angka. Contoh: X TJKT 1')
+                                ->columnSpanFull(),  // Selalu full width
 
-                    Forms\Components\Select::make('homeroom_teacher_id')
-                        ->label('Wali Kelas')
-                        ->options(Teacher::all()->pluck('name', 'id'))
-                        ->searchable()
-                        ->nullable()
-                        ->placeholder('Pilih Wali Kelas')
-                        ->columnSpanFull(),
-                ]),
+                            Forms\Components\Select::make('homeroom_teacher_id')
+                                ->label('Wali Kelas')
+                                ->options(Teacher::all()->pluck('name', 'id'))
+                                ->searchable()
+                                ->nullable()
+                                ->placeholder('Pilih Wali Kelas')
+                                ->columnSpanFull(),
+                        ]),
             ]);
     }
 
@@ -97,8 +98,8 @@ class SchoolClassResource extends Resource
                     ->badge()
                     ->color('info')
                     ->formatStateUsing(
-                        fn (string $state): HtmlString =>
-                            new HtmlString('<span style="display: inline-block; min-width: 40px; max-width: 100%; text-align: center; padding: 2px 4px;">' . $state . '</span>')  // Kurangi min-width untuk mobile
+                        fn(string $state): HtmlString =>
+                        new HtmlString('<span style="display: inline-block; min-width: 40px; max-width: 100%; text-align: center; padding: 2px 4px;">' . $state . '</span>')  // Kurangi min-width untuk mobile
                     )
                     ->sortable()
                     ->alignCenter()
@@ -109,8 +110,8 @@ class SchoolClassResource extends Resource
                     ->badge()
                     ->color('warning')
                     ->formatStateUsing(
-                        fn (string $state): HtmlString =>
-                            new HtmlString('<span style="display: inline-block; min-width: 60px; max-width: 100%; text-align: center; padding: 2px 4px;">' . $state . '</span>')  // Kurangi min-width
+                        fn(string $state): HtmlString =>
+                        new HtmlString('<span style="display: inline-block; min-width: 60px; max-width: 100%; text-align: center; padding: 2px 4px;">' . $state . '</span>')  // Kurangi min-width
                     )
                     ->searchable()
                     ->sortable()
@@ -139,8 +140,8 @@ class SchoolClassResource extends Resource
                     ->badge()
                     ->color('success')
                     ->formatStateUsing(
-                        fn (string $state): HtmlString =>
-                            new HtmlString('<span style="display: inline-block; min-width: 40px; max-width: 100%; text-align: center; padding: 2px 4px;">' . $state . '</span>')
+                        fn(string $state): HtmlString =>
+                        new HtmlString('<span style="display: inline-block; min-width: 40px; max-width: 100%; text-align: center; padding: 2px 4px;">' . $state . '</span>')
                     )
                     ->alignCenter()
                     ->extraAttributes(['class' => 'w-16 sm:w-auto']),

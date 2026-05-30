@@ -2,15 +2,8 @@
     (function() {
         'use strict';
 
-        /**
-         * PERBAIKAN UTAMA:
-         * Menggunakan tanda tanya (?->) agar jika auth()->user() kosong (belum login),
-         * dia tidak error, melainkan mengembalikan null.
-         */
         const USERNAME = @js(auth()->user()?->name ?? null);
 
-        // Jika USERNAME null (artinya sedang di halaman login/logout), 
-        // hentikan script di sini agar tidak membebani browser.
         if (!USERNAME) {
             return;
         }
@@ -68,7 +61,6 @@
                 pointerEvents: 'auto'
             });
 
-            // Mencegah klik pada nama mentrigger dropdown menu
             usernameSpan.addEventListener('click', (e) => {
                 e.stopPropagation();
                 e.stopImmediatePropagation();
@@ -151,15 +143,41 @@
 </script>
 
 <style>
-    @media (max-width: 640px) {
-        .fi-username-display {
-            display: none !important;
-        }
-    }
-
     nav button[data-username-injected="true"],
     header button[data-username-injected="true"] {
         display: flex !important;
         align-items: center !important;
+    }
+    
+    .fi-username-wrapper {
+        background-color: rgba(255, 255, 255, 0.08); /* Soft translucent white */
+        padding: 0.25rem 0.25rem 0.25rem 0.875rem; /* Tight padding to hug avatar */
+        border-radius: 9999px; /* Perfect pill shape */
+        margin: 0;
+        box-shadow: none; /* Clean flat look */
+        border: none; /* No border */
+        transition: background-color 0.2s ease-in-out;
+        gap: 0.5rem !important; /* Close gap */
+    }
+
+    @media (min-width: 768px) {
+        .fi-username-wrapper {
+            padding: 0.375rem 0.375rem 0.375rem 1rem;
+            gap: 0.625rem !important;
+        }
+    }
+
+    .fi-username-wrapper:hover {
+        background-color: rgba(255, 255, 255, 0.15); /* Slightly brighter on hover */
+    }
+
+    html:not(.dark) .fi-username-wrapper {
+        background-color: rgba(0, 0, 0, 0.05); /* Soft translucent gray */
+        box-shadow: none;
+        border: none;
+    }
+
+    html:not(.dark) .fi-username-wrapper:hover {
+        background-color: rgba(0, 0, 0, 0.08);
     }
 </style>

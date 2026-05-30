@@ -18,6 +18,7 @@ class MajorResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-briefcase';
     protected static ?string $navigationLabel = 'Data Jurusan';
     protected static ?string $modelLabel = 'Jurusan';
+    protected static ?string $slug = 'jurusan';
     protected static ?int $navigationSort = 5;
 
     public static function canViewAny(): bool

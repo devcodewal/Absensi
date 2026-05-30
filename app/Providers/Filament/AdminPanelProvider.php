@@ -29,17 +29,17 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('admin')
+            ->path('absensi')
             ->login(\App\Filament\Pages\Auth\Login::class)
             ->profile(\App\Filament\Pages\CustomProfile::class)
             ->emailVerification()
-            ->brandLogo(fn () => view('filament.sidebar-brand'))
+            ->brandLogo(fn() => view('filament.sidebar-brand'))
             ->brandName('Sistem Absensi SMK BINUSA')
             ->colors([
                 'primary' => Color::Blue,
-                'danger'  => Color::Red,
-                'gray'    => Color::Slate,
-                'info'    => Color::Sky,
+                'danger' => Color::Red,
+                'gray' => Color::Slate,
+                'info' => Color::Sky,
                 'success' => Color::Green,
                 'warning' => Color::Amber,
             ])
@@ -49,20 +49,27 @@ class AdminPanelProvider extends PanelProvider
 
                 // MENU GURU
                 if ($user && $user->role === 'guru') {
-                    return $builder->items([
-                        NavigationItem::make('Beranda')
-                            ->icon('heroicon-o-home')
-                            ->url('/admin'),
-                        NavigationItem::make('Data Siswa')
-                            ->icon('heroicon-o-users')
-                            ->url('/admin/students'),
-                        NavigationItem::make('Kelola Absen Siswa')
-                            ->icon('heroicon-o-clipboard-document')
-                            ->url('/admin/attendances'),
-                        NavigationItem::make('Rekap Absen Siswa')
-                            ->icon('heroicon-o-chart-bar')
-                            ->url('/admin/attendance-recap'),
-                    ]);
+                    return $builder
+                        ->items([
+                            NavigationItem::make('Beranda')
+                                ->icon('heroicon-o-home')
+                                ->url('/absensi'),
+                            NavigationItem::make('Data Siswa')
+                                ->icon('heroicon-o-users')
+                                ->url('/absensi/siswa'),
+                        ])
+                        ->groups([
+                            NavigationGroup::make('Absensi Siswa')
+                                ->icon('heroicon-o-clipboard-document-check')
+                                ->items([
+                                    NavigationItem::make('Kelola Absen')
+                                        ->icon('heroicon-o-clipboard-document-list')
+                                        ->url('/absensi/absensi'),
+                                    NavigationItem::make('Rekap Absen')
+                                        ->icon('heroicon-o-chart-bar')
+                                        ->url('/absensi/rekap-absensi'),
+                                ]),
+                        ]);
                 }
 
                 // MENU SISWA
@@ -70,10 +77,10 @@ class AdminPanelProvider extends PanelProvider
                     return $builder->items([
                         NavigationItem::make('Beranda')
                             ->icon('heroicon-o-home')
-                            ->url('/admin'),
+                            ->url('/absensi'),
                         NavigationItem::make('Absensi Saya')
                             ->icon('heroicon-o-clipboard-document-check')
-                            ->url('/admin/my-attendance'),
+                            ->url('/absensi/absensi-saya'),
                     ]);
                 }
 
@@ -82,40 +89,43 @@ class AdminPanelProvider extends PanelProvider
                     ->items([
                         NavigationItem::make('Beranda')
                             ->icon('heroicon-o-home')
-                            ->url('/admin'),
+                            ->url('/absensi'),
                     ])
                     ->groups([
                         NavigationGroup::make('Data Akademik')
                             ->icon('heroicon-o-academic-cap')
                             ->items([
-                                NavigationItem::make('Data Guru')
+                                NavigationItem::make('Data Wali Kelas')
                                     ->icon('heroicon-o-user-group')
-                                    ->url('/admin/teachers'),
+                                    ->url('/absensi/wali-kelas'),
                                 NavigationItem::make('Data Kelas')
                                     ->icon('heroicon-o-academic-cap')
-                                    ->url('/admin/school-classes'),
+                                    ->url('/absensi/kelas'),
                                 NavigationItem::make('Data Siswa')
                                     ->icon('heroicon-o-users')
-                                    ->url('/admin/students'),
+                                    ->url('/absensi/siswa'),
                                 NavigationItem::make('Data Jurusan')
                                     ->icon('heroicon-o-briefcase')
-                                    ->url('/admin/majors'),
+                                    ->url('/absensi/jurusan'),
                             ]),
                         NavigationGroup::make()
                             ->items([
                                 NavigationItem::make('Rekap Absen')
                                     ->icon('heroicon-o-chart-bar')
-                                    ->url('/admin/attendance-recap'),
+                                    ->url('/absensi/rekap-absensi'),
                                 NavigationItem::make('Kelola Admin')
                                     ->icon('heroicon-o-shield-check')
-                                    ->url('/admin/admins'),
+                                    ->url('/absensi/pengelola'),
                             ]),
                     ]);
             })
-            ->renderHook('panels::footer', fn () => view('filament.footer'))
-            ->renderHook('panels::head.end', fn () => view('filament.custom-login-styles'))
-            ->renderHook('panels::head.end', fn () => view('filament.navigation-group-color'))
-            ->renderHook('panels::body.end', fn () => view('filament.fix-dashboard-heading'))
+            ->renderHook('panels::footer', fn() => auth()->check() ? view('filament.footer') : '')
+            ->renderHook('panels::head.end', fn() => view('filament.custom-login-styles'))
+            ->renderHook('panels::head.end', fn() => view('filament.prevent-419-popup'))
+            ->renderHook('panels::head.end', fn() => view('filament.navigation-group-color'))
+            ->renderHook('panels::head.end', fn() => view('filament.compact-sidebar'))
+            ->renderHook('panels::head.end', fn() => view('filament.show-username'))
+            ->renderHook('panels::body.end', fn() => view('filament.fix-dashboard-heading'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([

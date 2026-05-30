@@ -23,6 +23,7 @@ class StudentResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-users';
     protected static ?string $navigationLabel = 'Data Siswa';
     protected static ?string $modelLabel = 'Siswa';
+    protected static ?string $slug = 'siswa';
     protected static ?int $navigationSort = 3;
 
     public static function canViewAny(): bool
@@ -133,11 +134,12 @@ class StudentResource extends Resource
                 Tables\Columns\TextColumn::make('gender')
                     ->label('JK')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn(string $state): string => match ($state) {
                         'L' => 'info',
                         'P' => 'danger',
                     })
-                    ->formatStateUsing(fn (string $state): HtmlString =>
+                    ->formatStateUsing(
+                        fn(string $state): HtmlString =>
                         new HtmlString(
                             '<span style="display: inline-block; min-width: 100px; text-align: center;">'
                             . match ($state) {
@@ -155,7 +157,8 @@ class StudentResource extends Resource
                     ->sortable()
                     ->badge()
                     ->color('success')
-                    ->formatStateUsing(fn (?string $state): HtmlString =>
+                    ->formatStateUsing(
+                        fn(?string $state): HtmlString =>
                         new HtmlString(
                             '<span style="display: inline-block; min-width: 85px; text-align: center;">'
                             . ($state ?? 'Belum ada kelas')

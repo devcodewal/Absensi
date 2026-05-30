@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '403')
+@section('short_title', 'Akses Ditolak')
+@section('title', 'Akses Ditolak')
+@section('description', 'Anda tidak memiliki izin untuk mengakses halaman ini. Hubungi administrator jika ini merupakan kesalahan sistem.')

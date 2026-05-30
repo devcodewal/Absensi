@@ -15,8 +15,9 @@ class TeacherResource extends Resource
 {
     protected static ?string $model = Teacher::class;
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
-    protected static ?string $navigationLabel = 'Data Guru';
-    protected static ?string $modelLabel = 'Guru';
+    protected static ?string $navigationLabel = 'Data Wali Kelas';
+    protected static ?string $modelLabel = 'Wali Kelas';
+    protected static ?string $slug = 'wali-kelas';
     protected static ?int $navigationSort = 4;
 
     public static function canViewAny(): bool
@@ -77,13 +78,13 @@ class TeacherResource extends Resource
                 Tables\Columns\TextColumn::make('gender')
                     ->label('JK')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn(string $state): string => match ($state) {
                         'L' => 'info',
                         'P' => 'danger',
                     })
                     ->formatStateUsing(
-                        fn (string $state): HtmlString =>
-                            new HtmlString('<span style="display: inline-block; min-width: 100px; text-align: center;">'
+                        fn(string $state): HtmlString =>
+                        new HtmlString('<span style="display: inline-block; min-width: 100px; text-align: center;">'
                             . match ($state) {
                                 'L' => 'Laki-laki',
                                 'P' => 'Perempuan',
@@ -107,8 +108,8 @@ class TeacherResource extends Resource
                     ->badge()
                     ->color('success')
                     ->formatStateUsing(
-                        fn (?string $state): HtmlString =>
-                            new HtmlString('<span style="display: inline-block; min-width: 100px; text-align: center;">'
+                        fn(?string $state): HtmlString =>
+                        new HtmlString('<span style="display: inline-block; min-width: 100px; text-align: center;">'
                             . ($state ?? 'Belum ada')
                             . '</span>')
                     )

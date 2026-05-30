@@ -18,6 +18,7 @@ class AttendanceResource extends Resource
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-check';
     protected static ?string $navigationLabel = 'Kelola Absen Siswa';
     protected static ?string $modelLabel = 'Kelola Absen Siswa';
+    protected static ?string $slug = 'absensi';
     protected static ?int $navigationSort = 3;
 
     public static function canViewAny(): bool
@@ -35,7 +36,7 @@ class AttendanceResource extends Resource
         $user = auth()->user();
         $isTeacher = $user->role === 'guru';
         $homeroomClass = $isTeacher && $user->teacher ? $user->teacher->homeroomClass : null;
-        
+
         return $form
             ->schema([
                 Forms\Components\Section::make('Informasi Absensi')
@@ -59,19 +60,22 @@ class AttendanceResource extends Resource
                             ->searchable()
                             ->preload()
                             ->live()
-                            ->afterStateUpdated(fn ($state, Forms\Set $set) => $set('student_id', null))
-                            ->disabled(fn () => $homeroomClass !== null)
-                            ->default(fn () => $homeroomClass?->id),
+                            ->afterStateUpdated(fn($state, Forms\Set $set) => $set('student_id', null))
+                            ->disabled(fn() => $homeroomClass !== null)
+                            ->default(fn() => $homeroomClass?->id),
 
                         Forms\Components\Select::make('student_id')
                             ->label('Nama Siswa')
-                            ->relationship('student', 'name', fn (Builder $query, Forms\Get $get) => 
-                                $query->when($get('class_id'), fn ($q, $classId) => $q->where('class_id', $classId))
+                            ->relationship(
+                                'student',
+                                'name',
+                                fn(Builder $query, Forms\Get $get) =>
+                                $query->when($get('class_id'), fn($q, $classId) => $q->where('class_id', $classId))
                             )
                             ->required()
                             ->searchable()
                             ->preload()
-                            ->disabled(fn (Forms\Get $get): bool => !filled($get('class_id')))
+                            ->disabled(fn(Forms\Get $get): bool => !filled($get('class_id')))
                             ->helperText('Pilih kelas terlebih dahulu'),
 
                         Forms\Components\Select::make('status')
@@ -101,14 +105,14 @@ class AttendanceResource extends Resource
         return $table
             ->modifyQueryUsing(function (Builder $query) {
                 $user = auth()->user();
-                
+
                 // ✅ Jika guru, filter hanya siswa di kelas yang dia wakilin
                 if ($user->role === 'guru') {
                     $teacher = $user->teacher;
-                    
+
                     if ($teacher && $teacher->homeroomClass) {
                         $classId = $teacher->homeroomClass->id;
-                        
+
                         // Filter attendance berdasarkan siswa di kelas tersebut
                         $query->whereHas('student', function ($q) use ($classId) {
                             $q->where('class_id', $classId);
@@ -146,20 +150,20 @@ class AttendanceResource extends Resource
                     ->color('info')
                     ->searchable()
                     ->sortable()
-                    ->formatStateUsing(fn (string $state): HtmlString => new HtmlString(
+                    ->formatStateUsing(fn(string $state): HtmlString => new HtmlString(
                         '<span style="display: inline-block; min-width: 85px; text-align: center;">' . $state . '</span>'
                     )),
 
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
+                    ->color(fn(string $state): string => match ($state) {
                         'hadir' => 'success',
                         'sakit' => 'warning',
                         'izin' => 'info',
                         'alpha' => 'danger',
                     })
-                    ->formatStateUsing(fn (string $state): HtmlString => new HtmlString(
+                    ->formatStateUsing(fn(string $state): HtmlString => new HtmlString(
                         '<span style="display: inline-block; min-width: 85px; text-align: center;">' .
                         match ($state) {
                             'hadir' => 'Hadir',
@@ -216,9 +220,10 @@ class AttendanceResource extends Resource
                             ->label('Sampai Tanggal')
                             ->native(false),
                     ])
-                    ->query(fn (Builder $query, array $data): Builder => $query
-                        ->when($data['dari_tanggal'], fn (Builder $q) => $q->whereDate('date', '>=', $data['dari_tanggal']))
-                        ->when($data['sampai_tanggal'], fn (Builder $q) => $q->whereDate('date', '<=', $data['sampai_tanggal']))
+                    ->query(
+                        fn(Builder $query, array $data): Builder => $query
+                            ->when($data['dari_tanggal'], fn(Builder $q) => $q->whereDate('date', '>=', $data['dari_tanggal']))
+                            ->when($data['sampai_tanggal'], fn(Builder $q) => $q->whereDate('date', '<=', $data['sampai_tanggal']))
                     ),
             ])
             ->headerActions([
